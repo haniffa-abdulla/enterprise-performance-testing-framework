@@ -4,6 +4,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { environment, thresholds } from '../../config/index.js';
+import { createSummary } from '../../lib/summary.js';
 
 // Upper limit for a single response. This is a tolerance for a shared public
 // demo service, not a production SLA.
@@ -50,4 +51,10 @@ export default function () {
 
   // Keeps traffic to at most about one request per second.
   sleep(1);
+}
+
+// k6 calls this once after the test, whether thresholds passed or failed.
+// The path is relative to the directory where k6 is started.
+export function handleSummary(data) {
+  return createSummary(data, 'reports/smoke-summary.json');
 }

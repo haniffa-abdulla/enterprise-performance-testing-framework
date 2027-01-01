@@ -35,7 +35,7 @@ Node.js is optional here. `package.json` holds project details and shortcut comm
 3. Click **Run workflow**.
 4. Open the run to see the k6 output, checks and thresholds.
 5. Download the `k6-smoke-summary-...` artifact from the run page. It is kept for 14 days and contains:
-   - `smoke-summary.json`: metrics and threshold results
+   - `smoke-summary.json`: metrics, checks and threshold results (`"ok": true` means the threshold passed)
    - `smoke-output.txt`: full console output
 
 The job fails if any threshold fails. The artifact is uploaded either way.
@@ -86,6 +86,7 @@ enterprise-performance-testing-framework/
 │   └── thresholds.json                Pass/fail limits
 ├── data/                              Reserved for test data
 ├── docs/                              Reserved for documentation
+├── lib/summary.js                     Shared end-of-test summary
 ├── reports/                           Generated results (ignored by Git)
 ├── scripts/                           Reserved for helper scripts
 ├── tests/smoke/health-check.test.js   Smoke test

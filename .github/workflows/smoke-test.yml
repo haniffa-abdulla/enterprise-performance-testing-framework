@@ -39,8 +39,15 @@ jobs:
           mkdir -p reports
           k6 run \
             --no-color \
-            --summary-export=reports/smoke-summary.json \
             tests/smoke/health-check.test.js 2>&1 | tee reports/smoke-output.txt
+
+      # Fails if the JSON is missing or has no true/false result per threshold.
+      # It checks the format only: failed thresholds already fail the k6 step.
+      - name: Verify JSON summary
+        if: ${{ !cancelled() }}
+        run: |
+          jq -e '[.metrics[].thresholds // empty | .[].ok | type == "boolean"]
+            | length > 0 and all' reports/smoke-summary.json
 
       # Runs after a failed test too, because that is when results matter most.
       - name: Upload k6 summary
