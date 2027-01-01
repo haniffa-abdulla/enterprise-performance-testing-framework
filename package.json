@@ -1,0 +1,11 @@
+{
+  "name": "enterprise-performance-testing-framework",
+  "version": "0.1.0",
+  "description": "Reusable performance testing framework built on k6 and GitHub Actions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:env": "k6 version",
+    "test:smoke": "k6 run tests/smoke/health-check.test.js"
+  }
+}

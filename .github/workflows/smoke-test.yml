@@ -1,0 +1,55 @@
+name: k6 smoke test
+
+# Manual runs only, so the public demo service gets no automatic traffic.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Prevents two runs from hitting the target at the same time.
+concurrency:
+  group: k6-smoke-test
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke test (dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Show k6 version
+        run: k6 version
+
+      # pipefail keeps the k6 exit code, so failed thresholds fail this step
+      # even though the output is also piped to a file.
+      - name: Run smoke test
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          k6 run \
+            --no-color \
+            --summary-export=reports/smoke-summary.json \
+            tests/smoke/health-check.test.js 2>&1 | tee reports/smoke-output.txt
+
+      # Runs after a failed test too, because that is when results matter most.
+      - name: Upload k6 summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-smoke-summary-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            reports/smoke-summary.json
+            reports/smoke-output.txt
+          if-no-files-found: error
+          retention-days: 14

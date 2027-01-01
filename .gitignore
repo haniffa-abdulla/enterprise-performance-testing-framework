@@ -1,0 +1,28 @@
+# Node modules
+node_modules/
+npm-debug.log*
+
+# Generated reports
+reports/*
+!reports/.gitkeep
+
+# Temporary files
+*.tmp
+*.log
+tmp/
+
+# IDE configuration
+.vscode/
+.idea/
+.cursor/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Sensitive local configuration
+.env
+.env.*
+!.env.example
+config/environments/*.local.json
